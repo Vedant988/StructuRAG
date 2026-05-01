@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environments
+.env
+.venv/
+venv/
+env/
+
+# Uploads / model cache
+uploads/
+.cache/
+*.safetensors
+*.bin
+*.pt
+*.onnx
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Pinecone / HuggingFace cache
+~/.cache/huggingface/
+~/.cache/pinecone/
+
+# Local dependency clones (editable installs)
+surya/
+
+# OCR debug visualizer outputs
+debug_ocr/output/
