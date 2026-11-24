@@ -1,6 +1,6 @@
 # StructuRAG — Archival Indic Retrieval System
 
-> **FastAPI · Surya OCR · Pinecone · LlamaIndex · GroqCloud**
+> **FastAPI · Indra OCR (ONNX CPU) · Pinecone · LlamaIndex · GroqCloud**
 
 StructuRAG digitises handwritten Malayalam archival documents and makes them
 semantically searchable through a hierarchical RAG pipeline backed by Pinecone.
@@ -56,7 +56,7 @@ semantically searchable through a hierarchical RAG pipeline backed by Pinecone.
 
 | Feature | Detail |
 |---|---|
-| **OCR** | Surya OCR — Swin encoder + BART decoder; Malayalam (`ml`) + English |
+| **OCR** | Indra OCR (Datalab ONNX Engine) — High-speed CPU recognition (80+ Indic & global scripts) |
 | **Bounding boxes** | Every text block carries `{x, y, width, height}` in pixel space |
 | **Splitting** | `HierarchicalNodeParser` — 1 024 → 256 → 128 token levels |
 | **Vector store** | Pinecone Serverless; **BAAI/bge-m3** multilingual embeddings (1024-dim) |

@@ -2,6 +2,7 @@
 
 from structurag.ocr.pipeline import (
     BoundingBox,
+    IndraOcrEngine,
     OcrResult,
     SuryaOcrEngine,
     TextBlock,
@@ -10,6 +11,7 @@ from structurag.ocr.pipeline import (
 
 __all__ = [
     "BoundingBox",
+    "IndraOcrEngine",
     "OcrResult",
     "SuryaOcrEngine",
     "TextBlock",

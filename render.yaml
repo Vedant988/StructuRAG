@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: structurag-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: PINECONE_ENVIRONMENT
+        value: us-east-1-aws
+      - key: PINECONE_INDEX_NAME
+        value: structurag-index
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: EMBED_MODEL_NAME
+        value: llama-text-embed-v2
+      - key: EMBED_DIMENSION
+        value: "1024"
+      - key: OCR_DEVICE
+        value: "cpu"
+      - key: OCR_THREADS
+        value: "4"

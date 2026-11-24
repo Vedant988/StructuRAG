@@ -17,12 +17,18 @@ venv/
 env/
 
 # Uploads / model cache
-uploads/
+uploads/*
+!uploads/.gitkeep
 .cache/
 *.safetensors
 *.bin
 *.pt
 *.onnx
+*.log
+*.zip
+
+# Root personal/test documents
+/*.pdf
 
 # IDEs
 .vscode/
@@ -40,6 +46,8 @@ htmlcov/
 
 # Local dependency clones (editable installs)
 surya/
+indra_ocr/
+cv2/
 
 # OCR debug visualizer outputs
 debug_ocr/output/

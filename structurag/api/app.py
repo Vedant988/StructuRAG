@@ -32,11 +32,20 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from structurag.config import settings
-from structurag.ocr import OcrResult, SuryaOcrEngine, markdown_with_bboxes
+from structurag.ocr import IndraOcrEngine, OcrResult, SuryaOcrEngine, markdown_with_bboxes
 from structurag.rag import IngestionPipeline, QueryResponse, RetrievalEngine
 import structurag.progress as prog
 
 logger = logging.getLogger(__name__)
+
+SUPPORTED_MEDIA_TYPES = {
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "image/tiff",
+    "application/pdf",
+}
+SUPPORTED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".tiff", ".pdf"}
 
 
 # ── Lifespan (shared state) ────────────────────────────────────────────────────
@@ -49,7 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Register the running event loop so progress.emit_sync() works from threads
     prog.set_main_loop(asyncio.get_running_loop())
 
-    app.state.ocr_engine = SuryaOcrEngine(device=settings.ocr_device)
+    app.state.ocr_engine = IndraOcrEngine(threads=settings.ocr_threads)
     app.state.ingest_pipeline = IngestionPipeline()
     # RetrievalEngine shares the same docstore as the ingestion pipeline
     app.state.retrieval_engine = RetrievalEngine(
@@ -99,6 +108,22 @@ def create_app() -> FastAPI:
 
 # ── Pydantic schemas ───────────────────────────────────────────────────────────
 
+class BlockItem(BaseModel):
+    id: str
+    type: str = "line"
+    text: str = ""
+    conf: float = 1.0
+    bbox: dict[str, float]
+    bbox_raw: dict[str, float] | None = None
+    page: int = 0
+
+
+class PageDimension(BaseModel):
+    page: int
+    width: float
+    height: float
+
+
 class OcrResponse(BaseModel):
     """Response from the /ocr endpoint."""
 
@@ -107,6 +132,8 @@ class OcrResponse(BaseModel):
     markdown: str
     markdown_with_grounding: str
     total_blocks: int
+    blocks: list[BlockItem] = []
+    page_dimensions: list[PageDimension] = []
 
 
 class IngestRequest(BaseModel):
@@ -148,7 +175,7 @@ def _register_routes(app: FastAPI) -> None:
     @app.get("/", include_in_schema=False)
     async def root_redirect() -> RedirectResponse:
         """Redirect root to the frontend SPA."""
-        return RedirectResponse(url="/app")
+        return RedirectResponse(url="/app/")
 
     # ── Progress / SSE ───────────────────────────────────────────────────────────
 
@@ -184,35 +211,53 @@ def _register_routes(app: FastAPI) -> None:
     @app.post("/ocr", response_model=OcrResponse, tags=["ocr"])
     async def run_ocr(file: UploadFile = File(...)) -> OcrResponse:
         """
-        Upload a document image (PNG / JPG / WEBP / TIFF).
+        Upload a document image or PDF (PNG / JPG / WEBP / TIFF / PDF).
 
         Returns structured Markdown with bounding-box ``data-bbox`` spans
         for each recognised text block.
         """
-        if file.content_type not in {
-            "image/png",
-            "image/jpeg",
-            "image/webp",
-            "image/tiff",
-        }:
+        file_ext = Path(file.filename or "").suffix.lower()
+        if file.content_type not in SUPPORTED_MEDIA_TYPES and file_ext not in SUPPORTED_EXTENSIONS:
             raise HTTPException(
                 status_code=415,
-                detail=f"Unsupported media type: {file.content_type}",
+                detail=f"Unsupported media type: {file.content_type}. Upload an image (PNG, JPG, WEBP) or PDF.",
             )
 
         # Persist upload to disk
-        suffix = Path(file.filename or "upload").suffix or ".png"
+        suffix = file_ext or ".png"
         tmp_path = settings.upload_dir / f"{uuid.uuid4().hex}{suffix}"
         async with aiofiles.open(tmp_path, "wb") as f:
             content = await file.read()
             await f.write(content)
 
         try:
-            ocr_engine: SuryaOcrEngine = app.state.ocr_engine
+            ocr_engine: IndraOcrEngine = app.state.ocr_engine
             result: OcrResult = ocr_engine.run_single(tmp_path)
         except Exception as exc:
             logger.exception("OCR failed for %s", tmp_path)
             raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+        blocks_data = [
+            BlockItem(
+                id=f"b{i}",
+                type=b.block_type,
+                text=b.text,
+                conf=round(float(b.confidence), 3),
+                bbox=b.bbox.to_normalized_dict(),
+                bbox_raw=b.bbox.to_dict(),
+                page=b.page,
+            )
+            for i, b in enumerate(result.flat_blocks())
+        ]
+
+        page_dims = [
+            PageDimension(
+                page=int(d.get("page", idx)),
+                width=float(d.get("width", 0)),
+                height=float(d.get("height", 0)),
+            )
+            for idx, d in enumerate(getattr(result, "page_dimensions", []))
+        ]
 
         return OcrResponse(
             source=str(tmp_path),
@@ -220,6 +265,8 @@ def _register_routes(app: FastAPI) -> None:
             markdown=result.markdown,
             markdown_with_grounding=markdown_with_bboxes(result),
             total_blocks=len(result.flat_blocks()),
+            blocks=blocks_data,
+            page_dimensions=page_dims,
         )
 
     # ── OCR Debug ───────────────────────────────────────────────────────────────
@@ -265,21 +312,17 @@ def _register_routes(app: FastAPI) -> None:
     @app.post("/ingest/file", tags=["ingest"])
     async def ingest_file(file: UploadFile = File(...)):
         """
-        Upload a document image, run OCR, and ingest into Pinecone.
+        Upload a document image or PDF, run Indra OCR, and ingest into Pinecone.
 
-        Returns ``{job_id}`` immediately.  The caller should open
+        Returns ``{job_id}`` immediately. The caller should open
         ``GET /progress/{job_id}`` as a Server-Sent Event stream to receive
         real-time stage updates and the final completion payload.
         """
-        if file.content_type not in {
-            "image/png",
-            "image/jpeg",
-            "image/webp",
-            "image/tiff",
-        }:
-            raise HTTPException(status_code=415, detail="Unsupported image type")
+        file_ext = Path(file.filename or "").suffix.lower()
+        if file.content_type not in SUPPORTED_MEDIA_TYPES and file_ext not in SUPPORTED_EXTENSIONS:
+            raise HTTPException(status_code=415, detail="Unsupported document type (upload PNG, JPG, WEBP, or PDF)")
 
-        suffix = Path(file.filename or "upload").suffix or ".png"
+        suffix = file_ext or ".png"
         tmp_path = settings.upload_dir / f"{uuid.uuid4().hex}{suffix}"
         async with aiofiles.open(tmp_path, "wb") as f:
             await f.write(await file.read())

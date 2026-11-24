@@ -32,6 +32,7 @@ class Settings(BaseSettings):
 
     # ── OCR ───────────────────────────────────────────────────────────────────
     ocr_device: str = Field("cpu", alias="OCR_DEVICE")
+    ocr_threads: int = Field(4, alias="OCR_THREADS")
 
     # ── App ───────────────────────────────────────────────────────────────────
     app_host: str = Field("0.0.0.0", alias="APP_HOST")

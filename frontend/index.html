@@ -1,299 +1,267 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StructuRAG — Archival Indic Retrieval System</title>
-    <meta name="description"
-        content="OCR-powered Malayalam archival document retrieval with hierarchical RAG and visual bbox grounding." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indra OCR — Archival Studio & Extraction Lightbox</title>
+  <meta name="description" content="Browser-based document extraction lightbox with surgical visual precision, layout analysis, and tabular extraction." />
 
-    <link rel="stylesheet" href="/app/css/style.css" />
+  <!-- Fonts: Instrument Serif, Geist, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23181715'/><text x='50' y='68' font-family='serif' font-size='56' fill='%23F7F5F0' text-anchor='middle'>I</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-
 <body>
-    <div class="app">
+  <!-- ── 1. Top Utility Bar (48px) ── -->
+  <header class="studio-header">
+    <div class="header-left">
+      <div class="brand">
+        <svg class="brand-mark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+        </svg>
+        <span class="brand-name">Indra OCR</span>
+        <span class="brand-badge">Studio</span>
+      </div>
 
-        <!-- ── Header ── -->
-        <header>
-            <div class="logo">
-                <div class="logo-icon">𝕊</div>
-                <div>
-                    <div class="logo-text">Structu<span>RAG</span></div>
-                    <div class="logo-sub">Archival Indic Retrieval System</div>
-                </div>
-            </div>
-            <div class="header-right">
-                <div class="api-url-badge" id="api-url-badge">localhost:8000</div>
-                <div class="status-pill" id="status-pill">
-                    <div class="status-dot"></div>
-                    <span id="status-text">Checking…</span>
-                </div>
-            </div>
-        </header>
+      <div class="h-divider"></div>
 
-        <!-- ── Main ── -->
-        <main>
-
-            <!-- ═══ Left: Document Viewer ═══ -->
-            <div class="panel" id="doc-panel">
-
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="tab-bar">
-                            <button class="tab-btn active" id="tab-ocr" onclick="switchTab('ocr')">📷 OCR
-                                Upload</button>
-                            <button class="tab-btn" id="tab-paste" onclick="switchTab('paste')">📝 Paste Text</button>
-                        </div>
-                    </div>
-                    <div class="panel-actions">
-                        <button class="btn btn-ghost btn-sm" id="clear-doc-btn" style="display:none"
-                            onclick="clearDocument()">✕ Clear</button>
-                        <button class="btn btn-ghost btn-sm" id="zoom-fit-btn" style="display:none"
-                            onclick="fitZoom()">⤢ Fit</button>
-                        <button class="btn btn-gold btn-sm" id="upload-btn"
-                            onclick="document.getElementById('file-input').click()">＋ Upload</button>
-                        <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/tiff" />
-                    </div>
-                </div>
-
-                <div class="doc-body">
-
-                    <!-- Drop zone (shown when empty) -->
-                    <div id="drop-zone" onclick="document.getElementById('file-input').click()">
-                        <div class="drop-ring">📜</div>
-                        <div class="drop-label">Drop an archival document here</div>
-                        <div class="drop-sub">or click to browse</div>
-                        <div class="drop-formats">
-                            <span class="format-tag">PNG</span>
-                            <span class="format-tag">JPG</span>
-                            <span class="format-tag">WEBP</span>
-                            <span class="format-tag">TIFF</span>
-                        </div>
-                    </div>
-
-                    <!-- Ingest progress overlay (rich live dashboard) -->
-                    <div class="ingest-overlay" id="ingest-overlay">
-
-                        <!-- SVG gradient ring -->
-                        <div class="prog-ring-wrap">
-                            <svg class="prog-ring-svg" width="120" height="120" viewBox="0 0 120 120">
-                                <defs>
-                                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#f59e0b" />
-                                        <stop offset="100%" stop-color="#8b5cf6" />
-                                    </linearGradient>
-                                </defs>
-                                <circle class="prog-ring-bg" cx="60" cy="60" r="52" />
-                                <circle class="prog-ring-fill" id="prog-ring-fill" cx="60" cy="60" r="52"
-                                    stroke-dasharray="326.7" stroke-dashoffset="326.7" />
-                            </svg>
-                            <div class="prog-ring-center">
-                                <div class="prog-pct" id="prog-pct">0%</div>
-                                <div class="prog-pct-label">complete</div>
-                            </div>
-                        </div>
-
-                        <!-- Timer row -->
-                        <div class="prog-timer-row">
-                            <div class="timer-cell">
-                                <div class="timer-val" id="timer-elapsed">0s</div>
-                                <div class="timer-lbl">elapsed</div>
-                            </div>
-                            <div class="timer-sep">·</div>
-                            <div class="timer-cell">
-                                <div class="timer-val" id="timer-remaining">~60s</div>
-                                <div class="timer-lbl">remaining</div>
-                            </div>
-                        </div>
-
-                        <!-- Stage checklist -->
-                        <div class="stage-list" id="stage-list">
-                            <div class="stage-item pending" id="stage-0">
-                                <div class="stage-icon">⬆</div>
-                                <div class="stage-info">
-                                    <div class="stage-name">Uploading document</div>
-                                    <div class="stage-sub">Sending image to FastAPI server</div>
-                                </div>
-                                <div class="stage-time" id="stage-0-t"></div>
-                            </div>
-                            <div class="stage-item pending" id="stage-1">
-                                <div class="stage-icon">🧠</div>
-                                <div class="stage-info">
-                                    <div class="stage-name">Loading Surya OCR models</div>
-                                    <div class="stage-sub">SegFormer encoder + BART decoder (first run ~30s)</div>
-                                </div>
-                                <div class="stage-time" id="stage-1-t"></div>
-                            </div>
-                            <div class="stage-item pending" id="stage-2">
-                                <div class="stage-icon">🔍</div>
-                                <div class="stage-info">
-                                    <div class="stage-name">Detecting text regions</div>
-                                    <div class="stage-sub">SegFormer heatmap → bounding boxes</div>
-                                </div>
-                                <div class="stage-time" id="stage-2-t"></div>
-                            </div>
-                            <div class="stage-item pending" id="stage-3">
-                                <div class="stage-icon">📝</div>
-                                <div class="stage-info">
-                                    <div class="stage-name">Recognising text (BART)</div>
-                                    <div class="stage-sub">Sequence-to-sequence decoding per line</div>
-                                </div>
-                                <div class="stage-time" id="stage-3-t"></div>
-                            </div>
-                            <div class="stage-item pending" id="stage-4">
-                                <div class="stage-icon">🌲</div>
-                                <div class="stage-info">
-                                    <div class="stage-name">Building node hierarchy</div>
-                                    <div class="stage-sub">LlamaIndex parent-child chunking</div>
-                                </div>
-                                <div class="stage-time" id="stage-4-t"></div>
-                            </div>
-                            <div class="stage-item pending" id="stage-5">
-                                <div class="stage-icon">🔢</div>
-                                <div class="stage-info">
-                                    <div class="stage-name">Embedding → Pinecone</div>
-                                    <div class="stage-sub">llama-text-embed-v2 · upserting vectors</div>
-                                </div>
-                                <div class="stage-time" id="stage-5-t"></div>
-                            </div>
-                        </div>
-
-                        <!-- Fun facts ticker -->
-                        <div class="fun-fact-box">
-                            <div class="fun-fact-label">💡 Did you know?</div>
-                            <div class="fun-fact-text" id="fun-fact-text">Surya OCR uses a SegFormer encoder — the same
-                                architecture powering Google Street View text detection.</div>
-                        </div>
-
-                    </div>
-
-                    <!-- Image viewer (shown when doc loaded) -->
-                    <div id="viewer-wrap">
-                        <!-- Toolbar: filename + stats + view-mode toggle -->
-                        <div class="viewer-toolbar">
-                            <div class="doc-filename" id="doc-filename">document.png</div>
-                            <div class="viewer-stats" id="viewer-stats">
-                                <span class="stat-badge" id="stat-blocks">— blocks</span>
-                                <span class="stat-badge" id="stat-nodes">— nodes</span>
-                                <span class="stat-badge" id="stat-pages">— pages</span>
-                            </div>
-                            <div class="view-mode-bar">
-                                <button class="view-mode-btn active" id="vbtn-scan" onclick="switchView('scan')">📷
-                                    Scan</button>
-                                <button class="view-mode-btn" id="vbtn-digital" onclick="switchView('digital')">📄
-                                    Digital</button>
-                                <button class="view-mode-btn" id="vbtn-debug" onclick="toggleDebugBboxes()"
-                                    title="Toggle OCR bbox debug overlay">🔲 Debug</button>
-                            </div>
-                        </div>
-
-                        <div class="image-canvas-wrap" id="canvas-wrap">
-                            <div class="image-stage" id="image-stage">
-                                <img id="doc-image" alt="Uploaded archival document" />
-                                <canvas id="bbox-canvas"></canvas>
-                            </div>
-                        </div>
-
-                        <!-- Digital reconstruction -->
-                        <div id="digital-view">
-                            <div class="digital-empty" id="digital-empty">
-                                <span style="font-size:28px;opacity:0.3">📄</span>
-                                <span>Digital view available after OCR completes</span>
-                            </div>
-                            <div class="digital-page" id="digital-page"></div>
-                        </div>
-                    </div>
-
-                    <!-- Paste Text pane -->
-                    <div id="paste-pane">
-                        <div class="paste-note">⚡ <strong>Skip OCR:</strong> Paste any text or Markdown directly to
-                            index it instantly — no image needed. Useful for testing the RAG pipeline without waiting
-                            for CPU OCR.</div>
-                        <div class="paste-label">Document label</div>
-                        <input class="paste-source-input" id="paste-source"
-                            placeholder="e.g. kerala-land-record-1923" />
-                        <div class="paste-label">Document text / Markdown</div>
-                        <textarea id="paste-textarea" placeholder="Paste the document text here…
-
-Markdown headings (## Section) improve chunking quality.
-
-Example:
-## Land Grant Record
-Date: 15 March 1923
-Grantee: ..."></textarea>
-                        <button class="btn btn-gold" id="paste-ingest-btn" onclick="submitPaste()"
-                            style="align-self:flex-end">⬆ Ingest Text</button>
-                    </div>
-
-                    <!-- OCR text drawer -->
-                    <div class="ocr-drawer" id="ocr-drawer" style="display:none">
-                        <div class="ocr-drawer-toggle" id="ocr-toggle" onclick="toggleOcrDrawer()">
-                            <span>📄 OCR Output (Markdown)</span>
-                            <em class="chevron">▾</em>
-                        </div>
-                        <div class="ocr-content" id="ocr-content">
-                            <pre class="ocr-text" id="ocr-text"></pre>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- ═══ Right: Query Panel ═══ -->
-            <div class="panel" id="query-panel">
-
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <span class="icon">🔍</span> Query
-                    </div>
-                    <div class="panel-actions">
-                        <button class="btn btn-ghost btn-sm" onclick="clearResults()">Clear</button>
-                    </div>
-                </div>
-
-                <div class="query-body" id="query-body">
-
-                    <!-- Welcome card -->
-                    <div class="welcome-card" id="welcome-card">
-                        <h3>StructuRAG Ready</h3>
-                        <p>Upload a Malayalam archival document to begin. The OCR pipeline will digitise it and index it
-                            for semantic retrieval. Bounding boxes will highlight the source regions in the scan.</p>
-                        <div class="hint-chips">
-                            <div class="hint-chip" onclick="setQuery(this)">Who was granted the land?</div>
-                            <div class="hint-chip" onclick="setQuery(this)">What is the survey number?</div>
-                            <div class="hint-chip" onclick="setQuery(this)">List all parties mentioned</div>
-                            <div class="hint-chip" onclick="setQuery(this)">What is the date of this document?</div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="query-input-wrap">
-                    <div class="progress-bar" id="progress-bar"></div>
-                    <div class="query-form">
-                        <textarea class="query-input-box" id="query-input"
-                            placeholder="Ask a question about the ingested document…" rows="1" disabled></textarea>
-                        <button class="query-send-btn" id="send-btn" onclick="submitQuery()" disabled title="Send">
-                            ▶
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-        </main>
+      <div class="sample-presets">
+        <span class="presets-caption">Presets:</span>
+        <button class="preset-btn active" data-preset="marathi-manuscript" type="button">
+          Land Settlement (1842)
+        </button>
+        <button class="preset-btn" data-preset="government-gazette" type="button">
+          Govt Gazette Notice
+        </button>
+        <button class="preset-btn" data-preset="specimen-table" type="button">
+          Specimen Ledger (Table)
+        </button>
+      </div>
     </div>
 
-    <!-- Toast container -->
-    <div id="toast-container"></div>
+    <div class="header-right">
+      <div class="telemetry-pill" id="telemetry-pill" title="Indra OCR execution latency & runtime environment">
+        <span class="telemetry-status-dot"></span>
+        <span class="telemetry-readout" id="telemetry-readout">214 ms · CPU ONNX</span>
+      </div>
 
-    
+      <button class="action-btn primary" id="btn-upload-scan" type="button" title="Upload scanned image or PDF">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Open Scan</span>
+      </button>
+      <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/tiff,application/pdf,.pdf" hidden />
+    </div>
+  </header>
+
+  <!-- ── 2. Full-Viewport Split Stage (100dvh - 48px) ── -->
+  <main class="studio-viewport">
+
+    <!-- ── Left Pane (50%): Precision Document Canvas ── -->
+    <section class="canvas-pane" aria-label="Precision Document Stage">
+      <!-- Sub-Bar Toolset -->
+      <div class="pane-toolbar">
+        <div class="doc-meta-strip">
+          <span class="doc-label" id="doc-name">1842_settlement_record.png</span>
+          <span class="meta-tag" id="doc-dimensions">760 × 1020 px</span>
+        </div>
+
+        <div class="canvas-controls">
+          <label class="toggle-switch" title="Toggle 1:1 SVG bounding box geometry overlays">
+            <input type="checkbox" id="toggle-boxes" checked />
+            <span class="switch-ui"></span>
+            <span class="switch-text">Layout Boxes</span>
+          </label>
+
+          <div class="h-divider"></div>
+
+          <div class="zoom-stepper">
+            <button class="icon-tool" id="btn-zoom-out" type="button" title="Zoom out (-)" aria-label="Zoom out">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <span class="zoom-display" id="zoom-value">100%</span>
+            <button class="icon-tool" id="btn-zoom-in" type="button" title="Zoom in (+)" aria-label="Zoom in">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <button class="icon-tool pill-tool" id="btn-zoom-100" type="button" title="Quick 1:1 view (100% actual pixels) · Press 1" aria-label="1:1 View">
+              1:1
+            </button>
+            <button class="icon-tool" id="btn-zoom-fit" type="button" title="Fit to stage view (~88% pane) · Press 0" aria-label="Fit to stage">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="h-divider"></div>
+
+          <button class="icon-tool" id="btn-clear-canvas" type="button" title="Close document and clear stage">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tactile Empty State Dropzone -->
+      <div class="empty-dropzone" id="empty-dropzone" role="button" tabindex="0" aria-label="Drop scan or click to browse">
+        <div class="dropzone-box">
+          <div class="dropzone-crest">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="18" x2="12" y2="12" />
+              <line x1="9" y1="15" x2="15" y2="15" />
+            </svg>
+          </div>
+          <h2 class="dropzone-title">Drop scan or click to browse</h2>
+          <p class="dropzone-prompt">Archival records, printed gazettes, manuscripts, or legal PDFs</p>
+          <div class="file-format-row">
+            <span class="file-badge">PDF</span>
+            <span class="file-badge">PNG</span>
+            <span class="file-badge">JPG</span>
+            <span class="file-badge">WebP</span>
+          </div>
+          <span class="engine-footnote">Datalab Indra OCR · ~1M params ONNX · CPU native</span>
+        </div>
+      </div>
+
+      <!-- Precision Drafting Stage Area -->
+      <div class="stage-scroller" id="stage-scroller" style="display: none;">
+        <!-- Container with exact mathematical dimension lock: width: W * zoom, height: H * zoom -->
+        <div class="stage-frame" id="stage-frame">
+          <img class="stage-img" id="stage-img" alt="Active scanned document" draggable="false" />
+          
+          <!-- Scanning beam laser during extraction -->
+          <div class="extraction-beam" id="extraction-beam" style="display: none;"></div>
+
+          <!-- Exact 1:1 SVG Bounding Box Layer -->
+          <svg class="stage-svg" id="stage-svg" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Normalized <rect> elements injected dynamically -->
+          </svg>
+        </div>
+      </div>
+
+      <!-- Stage Bottom Coordinate Ticker -->
+      <div class="stage-footer">
+        <div class="coordinate-readout" id="coord-ticker">
+          Hover bounding box or text block to inspect geometry
+        </div>
+        <div class="page-count-readout" id="page-ticker">
+          Page 1 of 1
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Right Pane (50%): Structured Output Sheet ── -->
+    <section class="sheet-pane" aria-label="Structured Output Sheet">
+      <!-- Sheet Navigation & Format Switcher -->
+      <div class="pane-toolbar sheet-toolbar">
+        <div class="segmented-nav" role="tablist" aria-label="Output format representations">
+          <button class="nav-tab active" data-tab="rendered" role="tab" aria-selected="true" id="tab-rendered" type="button">
+            Rendered
+          </button>
+          <button class="nav-tab" data-tab="markdown" role="tab" aria-selected="false" id="tab-markdown" type="button">
+            Markdown
+          </button>
+          <button class="nav-tab" data-tab="text" role="tab" aria-selected="false" id="tab-text" type="button">
+            Plain Text
+          </button>
+          <button class="nav-tab" data-tab="json" role="tab" aria-selected="false" id="tab-json" type="button">
+            JSON
+          </button>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="action-btn secondary sm" id="btn-copy" type="button" title="Copy active representation to clipboard">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="copy-text">Copy</span>
+          </button>
+
+          <button class="action-btn secondary sm" id="btn-download" type="button" title="Download file (.md, .txt, or .json)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sheet Scrollable Views Container -->
+      <div class="sheet-viewport">
+        <!-- 1. Rendered Editorial View -->
+        <article class="tab-view active" id="view-rendered" role="tabpanel" aria-labelledby="tab-rendered">
+          <div class="editorial-flow" id="rendered-flow">
+            <!-- Structured blocks & HTML editorial tables injected here -->
+          </div>
+        </article>
+
+        <!-- 2. Clean Markdown View -->
+        <div class="tab-view" id="view-markdown" role="tabpanel" aria-labelledby="tab-markdown">
+          <pre class="code-slate"><code id="code-markdown"># Awaiting document extraction...</code></pre>
+        </div>
+
+        <!-- 3. Plain Text View -->
+        <div class="tab-view" id="view-text" role="tabpanel" aria-labelledby="tab-text">
+          <pre class="code-slate"><code id="code-text">Awaiting document extraction...</code></pre>
+        </div>
+
+        <!-- 4. JSON Schema View -->
+        <div class="tab-view" id="view-json" role="tabpanel" aria-labelledby="tab-json">
+          <pre class="code-slate"><code id="code-json">{\n  "status": "awaiting_document"\n}</code></pre>
+        </div>
+      </div>
+
+      <!-- Sheet Bottom Metrics Ticker -->
+      <footer class="sheet-footer">
+        <div class="metric-cell">
+          <span class="metric-name">Extracted Blocks:</span>
+          <span class="metric-data" id="metric-blocks">0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-name">Mean Confidence:</span>
+          <span class="metric-data" id="metric-confidence">—</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-name">Tables:</span>
+          <span class="metric-data" id="metric-tables">0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-name">Inference Architecture:</span>
+          <span class="metric-data">ONNX / CPU</span>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Studio Floating Notification Pill -->
+  <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
+
+  <!-- PDF.js for in-browser client PDF rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/app.js"></script>
 </body>
-
 </html>

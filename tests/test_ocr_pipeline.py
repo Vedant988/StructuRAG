@@ -105,3 +105,48 @@ class TestMarkdownWithBboxes:
         parsed = json.loads(match.group(1))
         assert parsed["x"] == 5
         assert parsed["width"] == 80
+
+
+# ── Coordinate Normalization Pipeline ──────────────────────────────────────────
+
+class TestCoordinateNormalization:
+    def test_bounding_box_with_page_dimensions(self) -> None:
+        # A4 page rendered at 200 DPI backend: 1653 x 2339 px
+        pw, ph = 1653.0, 2339.0
+        # Text line near top-left
+        bbox = BoundingBox.from_box([96.0, 147.0, 1209.0, 243.0], page_width=pw, page_height=ph)
+        assert bbox.x == 96.0
+        assert bbox.y == 147.0
+        assert bbox.width == 1113.0
+        assert bbox.height == 96.0
+
+        # Normalization [0, 1]
+        norm = bbox.to_normalized_dict()
+        assert 0.058 <= norm["x"] <= 0.059
+        assert 0.062 <= norm["y"] <= 0.063
+        assert 0.673 <= norm["width"] <= 0.674
+        assert 0.041 <= norm["height"] <= 0.042
+
+        # Verify mapping back onto frontend canvas (scale 1.5, 893 x 1263 px)
+        frontend_w, frontend_h = 893.0, 1263.0
+        fe_x = round(norm["x"] * frontend_w)
+        fe_y = round(norm["y"] * frontend_h)
+        fe_w = round(norm["width"] * frontend_w)
+        fe_h = round(norm["height"] * frontend_h)
+
+        assert fe_x == 52
+        assert fe_y == 79
+        assert fe_w == 601
+        assert fe_h == 52
+        # Bounds must never exceed page dimensions
+        assert fe_x + fe_w <= frontend_w
+        assert fe_y + fe_h <= frontend_h
+
+    def test_ocr_result_page_dimensions_populated(self) -> None:
+        result = OcrResult(
+            source_path="/tmp/scan.pdf",
+            page_dimensions=[{"page": 0, "width": 1653.0, "height": 2339.0}],
+        )
+        assert len(result.page_dimensions) == 1
+        assert result.page_dimensions[0]["width"] == 1653.0
+        assert result.page_dimensions[0]["height"] == 2339.0

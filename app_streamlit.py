@@ -2,7 +2,7 @@ import os
 import uuid
 from pathlib import Path
 
-import torch  # Must be imported BEFORE streamlit on Windows to avoid DLL WinError 1114
+# Torch is no longer needed — Indra OCR runs entirely on CPU via ONNX Runtime!
 import streamlit as st
 
 st.set_page_config(page_title="StructuRAG Workspace", page_icon="✨", layout="wide")
@@ -55,8 +55,8 @@ with tab_upload:
     )
 
     uploaded_file = st.file_uploader(
-        "Drop your scanned page here (PNG / JPG / WEBP)",
-        type=["png", "jpg", "jpeg", "webp"],
+        "Drop your scanned document or PDF here (PDF / PNG / JPG / WEBP)",
+        type=["png", "jpg", "jpeg", "webp", "pdf"],
     )
 
     if uploaded_file is not None:

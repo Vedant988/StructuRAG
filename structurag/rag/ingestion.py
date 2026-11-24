@@ -106,26 +106,26 @@ def ocr_result_to_documents(result: OcrResult) -> list[Document]:
     """
     Convert an ``OcrResult`` into a list of LlamaIndex ``Document`` objects.
 
-    Each page becomes its own Document.  Bounding-box metadata for the whole
-    page is serialised as JSON into ``doc.metadata["blocks"]`` so that
-    downstream node parsers can propagate it to child nodes.
+    Each page becomes its own Document.
     """
     docs: list[Document] = []
     for page_idx, page_blocks in enumerate(result.pages):
-        # Build Markdown text with header hints from block_type
-        lines: list[str] = []
-        for block in page_blocks:
-            if not block.text.strip():
-                continue
-            if block.block_type == "heading":
-                lines.append(f"## {block.text.strip()}")
-            else:
-                lines.append(block.text.strip())
-        text = "\n\n".join(lines)
+        # Prefer Indra's rich Markdown if available; fallback to line assembly
+        if result.page_markdowns and page_idx < len(result.page_markdowns) and result.page_markdowns[page_idx].strip():
+            text = result.page_markdowns[page_idx].strip()
+        else:
+            lines: list[str] = []
+            for block in page_blocks:
+                if not block.text.strip():
+                    continue
+                if block.block_type == "heading":
+                    lines.append(f"## {block.text.strip()}")
+                else:
+                    lines.append(block.text.strip())
+            text = "\n\n".join(lines)
 
         # Store only compact metadata per node.
-        # Pinecone enforces a 40960-byte limit per vector metadata;
-        # the full blocks JSON blob exceeds this on dense pages.
+        # Pinecone enforces a 40960-byte limit per vector metadata.
         doc = Document(
             text=text,
             metadata={
