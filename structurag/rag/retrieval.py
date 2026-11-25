@@ -26,14 +26,10 @@ The returned ``QueryResponse`` includes:
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
 from typing import Any
 
 from llama_index.core import StorageContext, VectorStoreIndex
-from llama_index.core.indices.postprocessor import (
-    MetadataReplacementPostProcessor,
-    SentenceTransformerRerank,
-)
+from llama_index.core.postprocessor import MetadataReplacementPostProcessor
 from llama_index.core.postprocessor.llm_rerank import LLMRerank
 from llama_index.core.retrievers import AutoMergingRetriever
 from llama_index.core.query_engine import RetrieverQueryEngine
@@ -41,50 +37,9 @@ from llama_index.core.response_synthesizers import get_response_synthesizer
 from llama_index.core.storage.docstore import SimpleDocumentStore
 
 from structurag.rag.ingestion import configure_llamaindex, get_pinecone_store
+from structurag.rag.models import QueryResponse, SourceNode
 
 logger = logging.getLogger(__name__)
-
-
-# ── Response model ─────────────────────────────────────────────────────────────
-
-@dataclass
-class SourceNode:
-    """A single retrieved source node contributed to the answer."""
-
-    node_id: str
-    text: str
-    score: float
-    source: str
-    page: int
-    bbox_blocks: list[dict[str, Any]] = field(default_factory=list)
-
-
-@dataclass
-class QueryResponse:
-    """Full retrieval + generation response."""
-
-    answer: str
-    source_nodes: list[SourceNode]
-    query: str
-    model: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "answer": self.answer,
-            "query": self.query,
-            "model": self.model,
-            "source_nodes": [
-                {
-                    "node_id": n.node_id,
-                    "text": n.text,
-                    "score": n.score,
-                    "source": n.source,
-                    "page": n.page,
-                    "grounding": n.bbox_blocks,
-                }
-                for n in self.source_nodes
-            ],
-        }
 
 
 # ── System prompt ──────────────────────────────────────────────────────────────

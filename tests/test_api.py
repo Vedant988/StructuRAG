@@ -14,7 +14,7 @@ from httpx import AsyncClient, ASGITransport
 
 from structurag.api.app import create_app
 from structurag.ocr.pipeline import BoundingBox, OcrResult, TextBlock
-from structurag.rag.retrieval import QueryResponse, SourceNode
+from structurag.rag.models import QueryResponse, SourceNode
 
 
 @pytest.fixture

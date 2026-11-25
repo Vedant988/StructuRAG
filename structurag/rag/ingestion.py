@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Any
 
 from llama_index.core import Document, Settings as LISettings, StorageContext, VectorStoreIndex
-from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.schema import BaseNode
 from llama_index.core.storage.docstore import SimpleDocumentStore
 from llama_index.llms.groq import Groq
@@ -88,12 +87,13 @@ def get_pinecone_store() -> PineconeVectorStore:
 
 # ── Splitter helpers ───────────────────────────────────────────────────────────
 
-def _build_hierarchical_parser() -> SentenceSplitter:
+def _build_hierarchical_parser() -> Any:
     """
     Simple flat recursive chunking:
     - chunk_size=1000 chars, overlap=400 chars
     Generic and robust for archival / scanned documents.
     """
+    from llama_index.core.node_parser import SentenceSplitter
     return SentenceSplitter(
         chunk_size=1000,
         chunk_overlap=400,

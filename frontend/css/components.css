@@ -1,0 +1,337 @@
+/* ── UI Components & Controls ───────────────────────────────────────────────── */
+
+/* ── Sample Presets ─────────────────────────────────────────────────────────── */
+.sample-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.presets-caption {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 2px;
+}
+
+.preset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 180ms var(--ease-tactile);
+  white-space: nowrap;
+}
+
+.preset-btn:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.preset-btn:active {
+  transform: scale(0.985);
+}
+
+.preset-btn.active {
+  background: var(--surface);
+  border-color: var(--ink);
+  font-weight: 500;
+}
+
+/* ── Telemetry Status Pill ─────────────────────────────────────────────────── */
+.telemetry-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  user-select: none;
+}
+
+.telemetry-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2E7D32;
+  flex-shrink: 0;
+}
+
+.telemetry-pill.running .telemetry-status-dot {
+  background: var(--accent);
+  animation: pulse-dot 750ms infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.85); }
+}
+
+/* ── Precision Actions & Icon Tools ─────────────────────────────────────────── */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 180ms var(--ease-tactile);
+  user-select: none;
+}
+
+.action-btn:active {
+  transform: scale(0.985);
+}
+
+.action-btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.action-btn.primary:hover {
+  background: #2C2A26;
+}
+
+.action-btn.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.action-btn.secondary:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.action-btn.sm {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.icon-tool {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink);
+  transition: all 180ms var(--ease-tactile);
+}
+
+.icon-tool:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.icon-tool:active {
+  transform: scale(0.96);
+}
+
+.icon-tool.pill-tool {
+  width: auto;
+  min-width: 28px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.icon-tool.pill-tool.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+/* ── Toggle Switch ──────────────────────────────────────────────────────────── */
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch input {
+  display: none;
+}
+
+.switch-ui {
+  width: 24px;
+  height: 13px;
+  background: var(--border);
+  border-radius: 7px;
+  position: relative;
+  transition: background 180ms var(--ease-tactile);
+}
+
+.switch-ui::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform 180ms var(--ease-tactile);
+}
+
+.toggle-switch input:checked + .switch-ui {
+  background: var(--accent);
+}
+
+.toggle-switch input:checked + .switch-ui::after {
+  transform: translateX(11px);
+}
+
+.switch-text {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── Zoom Stepper ───────────────────────────────────────────────────────────── */
+.zoom-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zoom-display {
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 44px;
+  text-align: center;
+  user-select: none;
+}
+
+/* ── Empty Dropzone State ────────────────────────────────────────────────────── */
+.empty-dropzone {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  cursor: pointer;
+}
+
+.dropzone-box {
+  width: 100%;
+  max-width: 420px;
+  padding: 44px 28px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 180ms var(--ease-tactile);
+}
+
+.empty-dropzone:hover .dropzone-box,
+.empty-dropzone.drag-active .dropzone-box {
+  border-color: var(--accent);
+  background: #EBE7DC;
+}
+
+.dropzone-crest {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  margin-bottom: 14px;
+  background: var(--bg);
+  transition: all 180ms var(--ease-tactile);
+}
+
+.empty-dropzone:hover .dropzone-crest,
+.empty-dropzone.drag-active .dropzone-crest {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dropzone-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.dropzone-prompt {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.file-format-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.file-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  border-radius: var(--radius);
+}
+
+.engine-footnote {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ── Tactile Studio Toast ───────────────────────────────────────────────────── */
+.studio-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: all 180ms var(--ease-tactile);
+  z-index: 100;
+}
+
+.studio-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}

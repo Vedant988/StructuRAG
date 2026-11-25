@@ -1,0 +1,69 @@
+/* ── Design System Tokens & Base Typography ───────────────────────────────── */
+:root {
+  --bg: #F7F5F0;
+  --surface: #EFECE4;
+  --ink: #181715;
+  --muted: #6E6A63;
+  --border: #DCD7CC;
+  --accent: #D94E28;
+
+  --surface-hover: #E7E3D9;
+  --border-strong: #C4BEB1;
+  --accent-tint: rgba(217, 78, 40, 0.12);
+  --accent-hover: #C03E19;
+
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+
+  --header-h: 48px;
+  --toolbar-h: 40px;
+  --footer-h: 36px;
+  --ease-tactile: cubic-bezier(0.2, 0, 0, 1);
+  --radius: 3px;
+}
+
+/* ── Reset & Global Typography ───────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100dvh;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.telemetry-readout,
+.zoom-display,
+.metric-data,
+.code-slate,
+.coordinate-readout,
+.line-conf-badge,
+.editorial-table {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessibility: Prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

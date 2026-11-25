@@ -1,0 +1,271 @@
+/* ── Structural Layout & Viewport Shell ─────────────────────────────────────── */
+
+/* ── Top Utility Bar (48px) ─────────────────────────────────────────────────── */
+.studio-header {
+  height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background-color: var(--bg);
+  position: relative;
+  z-index: 30;
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+
+.brand-mark {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.brand-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.h-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Full-Viewport Studio Split ─────────────────────────────────────────────── */
+.studio-viewport {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: calc(100dvh - var(--header-h));
+  position: relative;
+  background-color: var(--bg);
+}
+
+/* ── Left Pane: Canvas Shell ────────────────────────────────────────────────── */
+.canvas-pane {
+  height: 100%;
+  border-right: 1px solid var(--border);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+.pane-toolbar {
+  height: var(--toolbar-h);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.doc-meta-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.doc-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.meta-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.canvas-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage-footer {
+  height: var(--footer-h);
+  border-top: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  font-size: 11px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.coordinate-readout {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Right Pane: Sheet Shell ────────────────────────────────────────────────── */
+.sheet-pane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  overflow: hidden;
+}
+
+.sheet-toolbar {
+  justify-content: space-between;
+}
+
+.segmented-nav {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  gap: 2px;
+}
+
+.nav-tab {
+  background: transparent;
+  border: none;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  font-family: var(--font-sans);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 180ms var(--ease-tactile);
+}
+
+.nav-tab:hover {
+  color: var(--ink);
+}
+
+.nav-tab.active {
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sheet-viewport {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  padding: 24px 32px;
+}
+
+.tab-view {
+  display: none;
+}
+
+.tab-view.active {
+  display: block;
+}
+
+/* ── Sheet Footer Metrics ───────────────────────────────────────────────────── */
+.sheet-footer {
+  height: var(--footer-h);
+  border-top: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  font-size: 11px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.metric-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.metric-name {
+  color: var(--muted);
+}
+
+.metric-data {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ── Responsive Stacking (Mobile / Tablet down to 375px) ──────────────────────── */
+@media (max-width: 900px) {
+  html, body {
+    overflow: auto;
+    height: auto;
+  }
+  .studio-header {
+    height: auto;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header-left, .header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sample-presets {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .studio-viewport {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .canvas-pane {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    min-height: 480px;
+  }
+  .sheet-pane {
+    min-height: 520px;
+  }
+}

@@ -1,0 +1,97 @@
+/* ── Mathematical 1:1 Stage Geometry & Bounding Box Overlays ─────────────── */
+
+.stage-scroller {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  display: flex;
+  padding: 24px;
+}
+
+.stage-frame {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1px var(--border);
+  transform-origin: 0 0;
+  flex-shrink: 0; /* CRITICAL: Prevents flex container from squishing width & stretching vertically */
+  margin: auto;   /* Safely centers when smaller than viewport; enables full scroll when larger */
+  cursor: zoom-in;
+  transition: width 150ms var(--ease-tactile), height 150ms var(--ease-tactile);
+}
+
+.stage-frame.is-zoomed-100 {
+  cursor: zoom-out;
+}
+
+.stage-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.stage-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+/* ── Bounding Box Geometries ────────────────────────────────────────────────── */
+.bbox-rect {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  stroke-opacity: 0.65;
+  fill: rgba(217, 78, 40, 0.04);
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: stroke 140ms ease, fill 140ms ease, stroke-opacity 140ms ease, stroke-width 140ms ease;
+}
+
+.bbox-rect.table-perimeter {
+  stroke-dasharray: 4 3;
+  stroke-width: 1.2px;
+  stroke-opacity: 0.45;
+  fill: rgba(217, 78, 40, 0.02);
+  pointer-events: none;
+}
+
+.bbox-rect.low-conf {
+  stroke: #D97706; /* Warm amber indicator for low-confidence blocks */
+  stroke-dasharray: 4 2;
+  fill: rgba(245, 158, 11, 0.08);
+}
+
+.bbox-rect:hover,
+.bbox-rect.is-hovered {
+  stroke: var(--accent);
+  stroke-width: 2.5px;
+  stroke-opacity: 1;
+  fill: rgba(217, 78, 40, 0.16);
+}
+
+/* ── Laser Beam Extraction Scanner ──────────────────────────────────────────── */
+.extraction-beam {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  z-index: 5;
+  pointer-events: none;
+  animation: laser-sweep 1.2s infinite ease-in-out;
+}
+
+@keyframes laser-sweep {
+  0% { top: 0%; opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { top: 100%; opacity: 0.2; }
+}

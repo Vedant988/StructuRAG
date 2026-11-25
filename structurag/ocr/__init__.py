@@ -1,13 +1,8 @@
 """OCR sub-package."""
 
-from structurag.ocr.pipeline import (
-    BoundingBox,
-    IndraOcrEngine,
-    OcrResult,
-    SuryaOcrEngine,
-    TextBlock,
-    markdown_with_bboxes,
-)
+from structurag.ocr.models import BoundingBox, OcrResult, TextBlock
+from structurag.ocr.formatters import _classify_block, markdown_with_bboxes
+from structurag.ocr.engine import IndraOcrEngine, SuryaOcrEngine
 
 __all__ = [
     "BoundingBox",
@@ -15,5 +10,6 @@ __all__ = [
     "OcrResult",
     "SuryaOcrEngine",
     "TextBlock",
+    "_classify_block",
     "markdown_with_bboxes",
 ]
