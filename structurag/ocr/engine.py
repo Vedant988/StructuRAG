@@ -46,11 +46,44 @@ class IndraOcrEngine:
         if IndraOcrEngine._converter is not None:
             return IndraOcrEngine._converter
 
-        logger.info("Initializing Indra OCR engine (ONNX Runtime, threads=%d)...", self.threads)
+        lm_mode = os.getenv("OCR_LM_MODE", "all").strip().lower()
+        dpi = float(os.getenv("OCR_DPI", "200.0"))
+        logger.info(
+            "Initializing Indra OCR engine (ONNX Runtime, threads=%d, dpi=%.0f, lm_mode=%s)...",
+            self.threads,
+            dpi,
+            lm_mode,
+        )
         try:
             import indra_ocr
-            IndraOcrEngine._converter = indra_ocr.load(threads=self.threads, mode=self.mode)
-            logger.info("Indra OCR engine ready.")
+
+            skip_lms: set[str] = set()
+            if lm_mode == "none":
+                skip_lms = {"lm.npz", "lm_world.npz", "lm_cjk.npz", "lm_rtl.npz"}
+            elif lm_mode == "base":
+                skip_lms = {"lm_world.npz", "lm_cjk.npz", "lm_rtl.npz"}
+
+            if skip_lms:
+                orig_exists = Path.exists
+
+                def _patched_exists(self_path: Path) -> bool:
+                    if self_path.name in skip_lms:
+                        return False
+                    return orig_exists(self_path)
+
+                Path.exists = _patched_exists  # type: ignore[method-assign]
+                try:
+                    IndraOcrEngine._converter = indra_ocr.load(
+                        threads=self.threads, dpi=dpi, mode=self.mode, math=False
+                    )
+                finally:
+                    Path.exists = orig_exists  # type: ignore[method-assign]
+            else:
+                IndraOcrEngine._converter = indra_ocr.load(
+                    threads=self.threads, dpi=dpi, mode=self.mode, math=False
+                )
+            gc.collect()
+            logger.info("Indra OCR engine ready (lm_mode=%s).", lm_mode)
         except ImportError as exc:
             raise RuntimeError(
                 "indra-ocr is not installed. Run: pip install indra-ocr"

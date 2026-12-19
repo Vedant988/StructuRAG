@@ -24,11 +24,17 @@ services:
         value: "cpu"
       - key: OCR_THREADS
         value: "1"
+      - key: OCR_LM_MODE
+        value: "none"
+      - key: OCR_DPI
+        value: "150"
       - key: OMP_NUM_THREADS
         value: "1"
       - key: OPENBLAS_NUM_THREADS
         value: "1"
       - key: MALLOC_ARENA_MAX
         value: "2"
+      - key: HF_HOME
+        value: "/opt/render/project/src/.hf_cache"
       - key: HF_HUB_OFFLINE
         value: "1"
