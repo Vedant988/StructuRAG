@@ -6,7 +6,9 @@ Uses Datalab Indra OCR to digitize Indic and archival scans via CPU ONNX Runtime
 
 from __future__ import annotations
 
+import gc
 import logging
+import os
 import threading
 from pathlib import Path
 from typing import Any
@@ -85,6 +87,12 @@ class IndraOcrEngine:
                 )
                 result = self._process_file(file_path, converter)
                 results.append(result)
+                gc.collect()
+
+            if os.getenv("OCR_UNLOAD_AFTER_REQUEST", "0") == "1":
+                IndraOcrEngine._converter = None
+                converter = None
+                gc.collect()
 
         total_lines = sum(len(r.flat_blocks()) for r in results)
         prog.stage(

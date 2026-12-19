@@ -27,7 +27,8 @@ async def query_endpoint(request: Request, body: QueryRequest) -> QueryResponseS
     Uses LlamaIndex RetrievalEngine + Groq LLM + Pinecone Inference vectors.
     """
     try:
-        engine = request.app.state.retrieval_engine
+        from structurag.api.app import get_retrieval_engine
+        engine = get_retrieval_engine(request.app)
         resp = engine.query(
             question=body.question,
             top_k=body.top_k,
@@ -59,7 +60,8 @@ async def query_endpoint(request: Request, body: QueryRequest) -> QueryResponseS
 async def ingest_markdown(request: Request, body: IngestRequest) -> IngestResponse:
     """Ingest a raw Markdown string into the vector store without running OCR."""
     try:
-        pipeline = request.app.state.ingest_pipeline
+        from structurag.api.app import get_ingest_pipeline
+        pipeline = get_ingest_pipeline(request.app)
         stats = pipeline.ingest_markdown(body.markdown, source_label=body.source_label)
     except Exception as exc:
         logger.exception("Markdown ingestion failed for label: %s", body.source_label)

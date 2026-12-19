@@ -47,22 +47,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     except Exception:
         pass
 
-    # Only initialize engines if not already provided (e.g. mocked by tests)
+    # Only initialize OCR wrapper (lazy-loaded on first /ocr call).
+    # RAG pipelines (llama-index/pinecone/groq) are lazy-loaded on first
+    # /query or /ingest/markdown call to keep RAM under 512 MB on free hosts.
     if not hasattr(app.state, "ocr_engine") or app.state.ocr_engine is None:
         app.state.ocr_engine = IndraOcrEngine(threads=settings.ocr_threads)
-    if not hasattr(app.state, "ingest_pipeline") or app.state.ingest_pipeline is None:
-        try:
-            from structurag.rag.ingestion import IngestionPipeline
-            app.state.ingest_pipeline = IngestionPipeline()
-        except Exception as e:
-            logger.warning("Ingest pipeline init skipped (offline or test environment): %s", e)
-    if not hasattr(app.state, "retrieval_engine") or app.state.retrieval_engine is None:
-        try:
-            from structurag.rag.retrieval import RetrievalEngine
-            docstore = getattr(app.state.ingest_pipeline, "_docstore", None)
-            app.state.retrieval_engine = RetrievalEngine(docstore=docstore)
-        except Exception as e:
-            logger.warning("Retrieval engine init skipped (offline or test environment): %s", e)
+    if not hasattr(app.state, "ingest_pipeline"):
+        app.state.ingest_pipeline = None
+    if not hasattr(app.state, "retrieval_engine"):
+        app.state.retrieval_engine = None
 
     logger.info("StructuRAG ready.")
     yield
@@ -108,9 +101,28 @@ def create_app() -> FastAPI:
     return app
 
 
+def get_ingest_pipeline(app: FastAPI):
+    """Lazily initialize IngestionPipeline on first RAG ingest request."""
+    if getattr(app.state, "ingest_pipeline", None) is None:
+        from structurag.rag.ingestion import IngestionPipeline
+        app.state.ingest_pipeline = IngestionPipeline()
+    return app.state.ingest_pipeline
+
+
+def get_retrieval_engine(app: FastAPI):
+    """Lazily initialize RetrievalEngine on first RAG query request."""
+    if getattr(app.state, "retrieval_engine", None) is None:
+        from structurag.rag.retrieval import RetrievalEngine
+        docstore = getattr(getattr(app.state, "ingest_pipeline", None), "_docstore", None)
+        app.state.retrieval_engine = RetrievalEngine(docstore=docstore)
+    return app.state.retrieval_engine
+
+
 __all__ = [
     "create_app",
     "lifespan",
+    "get_ingest_pipeline",
+    "get_retrieval_engine",
     "BlockItem",
     "PageDimension",
     "OcrResponse",
