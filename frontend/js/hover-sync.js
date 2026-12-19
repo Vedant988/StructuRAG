@@ -5,6 +5,7 @@
 import { el } from './dom.js';
 import { state } from './state.js';
 import { normalizeBBox } from './geometry.js';
+import { pageSize } from './pages.js';
 
 export function handleBlockHover(blockId, isHovered) {
   if (isHovered) {
@@ -35,9 +36,13 @@ export function handleBlockHover(blockId, isHovered) {
     // 4. Update Coordinate Ticker
     const block = state.extraction?.blocks.find((b) => b.id === blockId);
     if (block) {
-      const box = normalizeBBox(block.bbox, state.naturalWidth, state.naturalHeight);
+      const page = block.page ?? 0;
+      const size = pageSize(page);
+      const box = normalizeBBox(block.bbox, size.width, size.height);
       const title = block.text ? `"${block.text.slice(0, 32)}${block.text.length > 32 ? '…' : ''}"` : (block.label || block.type);
-      el.coordTicker.textContent = `Block #${block.id} · ${(block.conf * 100).toFixed(1)}% · [x:${box.x}, y:${box.y}, w:${box.width}, h:${box.height} px] · ${title}`;
+      const pagePrefix = state.pageCount > 1 ? `p.${page + 1} · ` : '';
+      const offPage = page !== state.currentPage ? ' · click to view' : '';
+      el.coordTicker.textContent = `${pagePrefix}Block #${block.id} · ${(block.conf * 100).toFixed(1)}% · [x:${box.x}, y:${box.y}, w:${box.width}, h:${box.height} px] · ${title}${offPage}`;
     }
   } else {
     state.hoveredBlockId = null;

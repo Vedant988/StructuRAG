@@ -6,6 +6,7 @@ import { el } from './dom.js';
 import { state } from './state.js';
 import { showToast } from './output.js';
 
+
 /**
  * Sets up stage container with exact dimensions:
  *   stageFrame.style.width  = naturalWidth * zoom + 'px'
@@ -31,8 +32,36 @@ export function applyStageDimensions() {
 }
 
 export function setZoom(newZoom) {
-  state.zoom = Math.max(0.15, Math.min(3.5, Number(newZoom.toFixed(2))));
+  state.fitMode = null;
+  state.zoom = Math.max(0.15, Math.min(3.5, Math.round(newZoom * 1000) / 1000));
   applyStageDimensions();
+}
+
+/**
+ * Fit the page edge-to-edge horizontally, leaving only the stage's thin side
+ * gutters (CSS padding + a reserved, symmetric scrollbar gutter). Works the same
+ * for portrait scans and landscape PPT-exported slides.
+ */
+export function zoomToFitWidth() {
+  if (!state.naturalWidth) return;
+
+  const styles = getComputedStyle(el.stageScroller);
+  const available =
+    el.stageScroller.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+  if (available <= 0) {
+    setZoom(1.0);
+    return;
+  }
+
+  // Floor (not round) so the scaled page never exceeds the pane by a sub-pixel.
+  setZoom(Math.floor((available / state.naturalWidth) * 1000) / 1000);
+  state.fitMode = 'width';
+}
+
+/** Re-apply whichever fit mode is active (used on resize and page changes). */
+export function refit() {
+  if (state.fitMode === 'width') zoomToFitWidth();
+  else if (state.fitMode === 'page') zoomToFit();
 }
 
 /**
@@ -60,6 +89,7 @@ export function zoomToFit(force100 = false) {
   const fitScale = Math.min(scaleW, scaleH);
 
   setZoom(Math.max(0.15, Math.min(2.5, Number(fitScale.toFixed(3)))));
+  state.fitMode = 'page'; // keep refitting on window resize until the user zooms manually
 }
 
 /**
@@ -72,8 +102,8 @@ export function toggleZoom100OrFit(e = null) {
   const isAt100 = Math.abs(state.zoom - 1.0) < 0.05;
 
   if (isAt100) {
-    zoomToFit();
-    showToast('Fitted to pane (~88%)');
+    zoomToFitWidth();
+    showToast('Fitted to width');
   } else {
     let focalDocX = state.naturalWidth / 2;
     let focalDocY = state.naturalHeight / 2;
@@ -109,6 +139,7 @@ export function renderDocumentOnStage(imageUrl, naturalW, naturalH, docName, ini
   state.naturalWidth = naturalW;
   state.naturalHeight = naturalH;
 
+  el.canvasPane.classList.remove('is-empty');
   el.emptyDropzone.style.display = 'none';
   el.stageScroller.style.display = 'flex';
 
@@ -119,10 +150,12 @@ export function renderDocumentOnStage(imageUrl, naturalW, naturalH, docName, ini
   el.stageSvg.setAttribute('viewBox', `0 0 ${naturalW} ${naturalH}`);
   el.stageSvg.innerHTML = '';
 
-  if (initialZoom !== null) {
+  // initialZoom: number (keep exact zoom) | 'page' | 'width' | null (default: fit width)
+  if (typeof initialZoom === 'number') {
     setZoom(initialZoom);
-  } else {
-    // Default to Fit-to-Pane on load (~85–90% of viewport)
+  } else if (initialZoom === 'page') {
     zoomToFit();
+  } else {
+    zoomToFitWidth();
   }
 }

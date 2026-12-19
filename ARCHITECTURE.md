@@ -41,6 +41,8 @@ StructuRAG/
 │   │   ├── components.css        # Buttons, toggles, sample presets, dropzone, toast
 │   │   ├── stage.css             # 1:1 stage geometry, SVG overlay, laser beam scanner
 │   │   ├── output.css            # Editorial typography, reading flow, tables, code slate
+│   │   ├── syntax.css            # Markdown / JSON token colours for code slates
+│   │   ├── feedback.css          # Processing, error & empty states, drop overlay, toast tones
 │   │   └── style.css             # Master CSS import aggregator (<20 lines)
 │   └── js/                       # Modular ES6 Javascript architecture
 │       ├── dom.js                # Centralized DOM selector dictionary (el)
@@ -53,6 +55,10 @@ StructuRAG/
 │       ├── hover-sync.js         # Bidirectional hovering (Stage <-> Output Sheet)
 │       ├── api.js                # Backend HTTP adapter with offline simulation fallback
 │       ├── file-loader.js        # File drag-and-drop, image loading, PDF.js integration
+│       ├── pages.js              # Multi-page PDF: lazy page rendering, page nav, per-page overlays
+│       ├── ui-states.js          # Processing / error / empty presentations
+│       ├── metrics.js            # Footer metrics & low-confidence review stepper
+│       ├── highlight.js          # Escaped Markdown / JSON syntax highlighting
 │       └── app.js                # Root application bootstrap (<80 lines)
 │
 ├── structurag/                   # Backend Python package
@@ -62,6 +68,7 @@ StructuRAG/
 │   ├── ocr/                      # OCR Layer (Indra CPU ONNX Runtime)
 │   │   ├── models.py             # BoundingBox, TextBlock, OcrResult
 │   │   ├── formatters.py         # Markdown line formatting & data-bbox injection
+│   │   ├── tables.py             # Folds cell lines in layout "Table" regions into table + row blocks
 │   │   ├── engine.py             # IndraOcrEngine (Surya alias for compatibility)
 │   │   ├── pipeline.py           # Backward-compatibility re-export shim
 │   │   └── __init__.py           # Clean package exports

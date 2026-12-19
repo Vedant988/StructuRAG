@@ -3,11 +3,13 @@
  */
 
 import { el } from './dom.js';
+import { state } from './state.js';
 import { renderDocumentOnStage } from './stage.js';
 import { renderBoundingBoxes } from './overlay.js';
 import { renderOutputViews, showToast } from './output.js';
-import { extractWithIndraOCR } from './api.js';
+import { cancelPendingExtraction, extractWithIndraOCR } from './api.js';
 import { PRESETS } from './presets.js';
+import { openPdfDocument, setSinglePageDocument } from './pages.js';
 
 export function loadPreset(presetKey) {
   const preset = PRESETS[presetKey];
@@ -21,7 +23,10 @@ export function loadPreset(presetKey) {
   const blob = new Blob([svgContent], { type: 'image/svg+xml' });
   const url = URL.createObjectURL(blob);
 
+  cancelPendingExtraction();
+  state.extraction = null;
   renderDocumentOnStage(url, preset.width, preset.height, preset.name);
+  setSinglePageDocument();
 
   el.extractionBeam.style.display = 'block';
   el.telemetryPill.classList.add('running');
@@ -46,50 +51,29 @@ export function handleIncomingFile(file) {
   const isImage = file.type.startsWith('image/');
 
   if (!isPdf && !isImage) {
-    showToast('Please upload a PDF or image scan (PNG, JPG, WebP)');
+    showToast('Unsupported file — upload a PDF or image scan (PNG, JPG, WebP, TIFF)', 'error');
     return;
   }
 
   el.presetBtns.forEach((btn) => btn.classList.remove('active'));
+  state.extraction = null;
 
   if (isImage) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       renderDocumentOnStage(url, img.naturalWidth, img.naturalHeight, file.name);
+      setSinglePageDocument();
       extractWithIndraOCR(file);
     };
     img.src = url;
   } else if (isPdf) {
-    // PDF handling with PDF.js
-    if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const fileReader = new FileReader();
-      fileReader.onload = async function () {
-        try {
-          const typedarray = new Uint8Array(this.result);
-          const pdf = await window.pdfjsLib.getDocument(typedarray).promise;
-          const page = await pdf.getPage(1);
-          const rotation = page.rotate || 0;
-          const viewport = page.getViewport({ scale: 1.5, rotation: rotation });
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(viewport.width);
-          canvas.height = Math.round(viewport.height);
-          const ctx = canvas.getContext('2d');
-          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-          const imgUrl = canvas.toDataURL('image/png');
-          renderDocumentOnStage(imgUrl, canvas.width, canvas.height, file.name);
-          extractWithIndraOCR(file);
-        } catch (pdfErr) {
-          console.warn('PDF.js render fallback:', pdfErr);
-          renderPdfFallback(file);
-        }
-      };
-      fileReader.readAsArrayBuffer(file);
-    } else {
-      renderPdfFallback(file);
-    }
+    openPdfDocument(file)
+      .catch((pdfErr) => {
+        console.warn('PDF.js render fallback:', pdfErr);
+        renderPdfFallback(file);
+      })
+      .then(() => extractWithIndraOCR(file));
   }
 }
 
@@ -105,5 +89,5 @@ export function renderPdfFallback(file) {
   const blob = new Blob([svgPdf], { type: 'image/svg+xml' });
   const url = URL.createObjectURL(blob);
   renderDocumentOnStage(url, placeholderWidth, placeholderHeight, file.name);
-  extractWithIndraOCR(file);
+  setSinglePageDocument();
 }

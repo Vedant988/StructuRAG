@@ -18,6 +18,7 @@ class BlockItem(BaseModel):
     bbox: dict[str, float]
     bbox_raw: dict[str, float] | None = None
     page: int = 0
+    html: str | None = None  # table blocks: <table> with tr[data-row-id] row hooks
 
 
 class PageDimension(BaseModel):

@@ -171,3 +171,40 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ── Multi-Page Dividers ────────────────────────────────────────────────────── */
+.page-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 22px 0 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.page-divider:first-child {
+  margin-top: 2px;
+}
+
+.page-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.page-divider:hover {
+  color: var(--accent);
+}
+
+.flow-block {
+  cursor: pointer;
+}

@@ -84,8 +84,11 @@ class TextBlock:
     text: str
     bbox: BoundingBox
     confidence: float
-    block_type: str = "line"      # line | heading | table | list
+    block_type: str = "line"      # line | heading | table | table-row | list
     page: int = 0
+    block_id: str = ""            # stable id (tables / rows); the API falls back to positional ids
+    html: str = ""                # rendered HTML for table blocks
+    rows: list["TextBlock"] = field(default_factory=list)  # table-row children of a table
 
 
 @dataclass
@@ -117,7 +120,9 @@ class OcrResult:
                 line = block.text.strip()
                 if not line:
                     continue
-                if block.block_type == "heading":
+                if block.block_type == "table" and block.html:
+                    parts.append(f"{block.html}\n")
+                elif block.block_type == "heading":
                     parts.append(f"### {line}\n")
                 else:
                     parts.append(f"{line}\n")

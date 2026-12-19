@@ -11,7 +11,10 @@ export function renderBoundingBoxes(blocks) {
   el.stageSvg.innerHTML = '';
   if (!blocks || !blocks.length) return;
 
-  blocks.forEach((block) => {
+  // Only draw boxes belonging to the page currently on stage.
+  const pageBlocks = blocks.filter((b) => (b.page ?? 0) === state.currentPage);
+
+  pageBlocks.forEach((block) => {
     const box = normalizeBBox(block.bbox, state.naturalWidth, state.naturalHeight);
     if (box.width <= 0 || box.height <= 0) return;
 
@@ -26,10 +29,9 @@ export function renderBoundingBoxes(blocks) {
     rect.setAttribute('height', box.height);
     rect.setAttribute('rx', '2');
 
-    if (!isTablePerimeter) {
-      rect.addEventListener('mouseenter', () => handleBlockHover(block.id, true));
-      rect.addEventListener('mouseleave', () => handleBlockHover(block.id, false));
-    }
+    // Table outlines are hoverable too; row rects are drawn after them, so they win where they overlap.
+    rect.addEventListener('mouseenter', () => handleBlockHover(block.id, true));
+    rect.addEventListener('mouseleave', () => handleBlockHover(block.id, false));
 
     el.stageSvg.appendChild(rect);
   });

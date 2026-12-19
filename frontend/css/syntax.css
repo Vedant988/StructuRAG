@@ -1,0 +1,20 @@
+/* ── Indra OCR Studio — Code Slate Syntax Tokens ─────────────────────────────
+ * Muted, print-like palette tuned to the warm paper background.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+.code-slate .tok-key { color: #7A3B1D; }
+.code-slate .tok-str { color: #2F5D3A; }
+.code-slate .tok-num { color: #1F4E79; }
+.code-slate .tok-kw { color: #8A4F9E; font-style: italic; }
+
+.code-slate .tok-heading { color: var(--accent-hover); font-weight: 600; }
+.code-slate .tok-rule { color: var(--border-strong); }
+.code-slate .tok-marker { color: var(--accent); font-weight: 600; }
+.code-slate .tok-bold { color: var(--ink); font-weight: 600; }
+.code-slate .tok-em { font-style: italic; }
+.code-slate .tok-punct { color: var(--muted); }
+.code-slate .tok-code {
+  background: var(--bg);
+  border-radius: 2px;
+  padding: 0 2px;
+}

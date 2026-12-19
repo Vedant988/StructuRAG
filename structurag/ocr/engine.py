@@ -13,7 +13,8 @@ from typing import Any
 
 import structurag.progress as prog
 from .models import BoundingBox, OcrResult, TextBlock
-from .formatters import _classify_block
+from .formatters import _classify_block, apply_layout_headings
+from .tables import fold_table_regions
 
 logger = logging.getLogger(__name__)
 
@@ -188,6 +189,11 @@ class IndraOcrEngine:
                             )
                         )
 
+                # Use Indra's layout regions: section headers become headings, and
+                # per-cell lines inside "Table" regions collapse into table blocks.
+                layout_blocks = getattr(page, "blocks", None) or []
+                page_text_blocks = apply_layout_headings(page_text_blocks, layout_blocks)
+                page_text_blocks = fold_table_regions(page_text_blocks, layout_blocks, page_idx)
                 pages_blocks.append(page_text_blocks)
                 logger.info(
                     "Indra OCR: %s (page %d, %dx%d px) — %d lines extracted",

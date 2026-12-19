@@ -60,18 +60,23 @@ async def run_ocr(request: Request, file: UploadFile = File(...)) -> OcrResponse
         logger.exception("OCR failed for %s", tmp_path)
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
-    blocks_data = [
-        BlockItem(
-            id=f"b{i}",
-            type=b.block_type,
-            text=b.text,
-            conf=round(float(b.confidence), 3),
-            bbox=b.bbox.to_normalized_dict(),
-            bbox_raw=b.bbox.to_dict(),
-            page=b.page,
-        )
-        for i, b in enumerate(result.flat_blocks())
-    ]
+    # Tables are emitted as one "table" block followed by its "table-row" blocks,
+    # whose ids match the <tr data-row-id> hooks inside the table's HTML.
+    blocks_data: list[BlockItem] = []
+    for b in result.flat_blocks():
+        for item in (b, *b.rows):
+            blocks_data.append(
+                BlockItem(
+                    id=item.block_id or f"b{len(blocks_data)}",
+                    type=item.block_type,
+                    text=item.text,
+                    conf=round(float(item.confidence), 3),
+                    bbox=item.bbox.to_normalized_dict(),
+                    bbox_raw=item.bbox.to_dict(),
+                    page=item.page,
+                    html=item.html or None,
+                )
+            )
 
     page_dims = [
         PageDimension(

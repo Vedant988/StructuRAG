@@ -1,0 +1,308 @@
+/* ── Indra OCR Studio — Feedback States ───────────────────────────────────────
+ * Processing / error / empty presentations, drop overlay, toast tones,
+ * footer metric affordances, and disabled controls.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Disabled controls ──────────────────────────────────────────────────────── */
+.action-btn:disabled,
+.icon-tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Canvas toolbar while no document is open */
+.canvas-pane.is-empty .doc-label {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.canvas-pane.is-empty .page-nav {
+  visibility: hidden;
+}
+
+.canvas-pane.is-empty .canvas-controls {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ── Status card (processing + error) ───────────────────────────────────────── */
+.status-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 14px 16px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.status-elapsed {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.status-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.status-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: status-spin 800ms linear infinite;
+  flex-shrink: 0;
+}
+
+.status-bar {
+  position: relative;
+  height: 2px;
+  background: var(--border);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.status-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 32%;
+  background: var(--accent);
+  animation: status-indeterminate 1.3s var(--ease-tactile) infinite;
+}
+
+.status-card.is-error {
+  border-color: rgba(217, 78, 40, 0.45);
+  background: var(--accent-tint);
+}
+
+.status-card.is-error .status-title {
+  color: var(--accent-hover);
+}
+
+.status-card.is-error .action-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+@keyframes status-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes status-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+
+/* ── Skeleton reading flow ──────────────────────────────────────────────────── */
+.skeleton-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 12px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface-hover) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-sheen 1.4s ease-in-out infinite;
+}
+
+.skeleton-line.is-heading {
+  height: 22px;
+  margin-bottom: 8px;
+}
+
+@keyframes skeleton-sheen {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* ── Empty sheet ────────────────────────────────────────────────────────────── */
+.sheet-empty {
+  max-width: 360px;
+  margin: 12vh auto 0;
+  text-align: center;
+}
+
+.sheet-empty-mark {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  line-height: 1;
+  color: var(--border-strong);
+  margin-bottom: 10px;
+}
+
+.sheet-empty-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.sheet-empty-copy {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ── Window-wide drop overlay ───────────────────────────────────────────────── */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(247, 245, 240, 0.82);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--ease-tactile);
+}
+
+body.is-dragging-file .drop-overlay {
+  opacity: 1;
+}
+
+.drop-overlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 64px;
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 12px 40px rgba(24, 23, 21, 0.08);
+}
+
+.drop-overlay-title {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.drop-overlay-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── Toast: centered above the footers, with tones ──────────────────────────── */
+.studio-toast {
+  bottom: 52px;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-toast.visible {
+  transform: translate(-50%, 0);
+}
+
+.studio-toast::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg);
+  opacity: 0.6;
+}
+
+.studio-toast[data-tone="success"]::before { background: #6FCF73; opacity: 1; }
+.studio-toast[data-tone="warn"]::before { background: #E8A33D; opacity: 1; }
+.studio-toast[data-tone="error"]::before { background: var(--accent); opacity: 1; }
+
+/* Telemetry pill tones */
+.telemetry-pill[data-tone="warn"] .telemetry-status-dot { background: #C98A1E; }
+.telemetry-pill[data-tone="error"] .telemetry-status-dot { background: var(--accent); }
+.telemetry-pill[data-tone="error"] { border-color: rgba(217, 78, 40, 0.4); }
+
+/* ── Footer metric affordances ──────────────────────────────────────────────── */
+#metric-confidence[data-level]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+
+#metric-confidence[data-level=""]::before { display: none; }
+#metric-confidence[data-level="high"]::before { background: #2E7D32; }
+#metric-confidence[data-level="mid"]::before { background: #C98A1E; }
+#metric-confidence[data-level="low"]::before { background: var(--accent); }
+
+.metric-review {
+  border: 1px solid transparent;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 3px 6px;
+  margin: 0 -6px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.metric-review svg {
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.metric-review:disabled {
+  cursor: default;
+}
+
+.metric-review.has-items .metric-data {
+  color: var(--accent);
+}
+
+.metric-review.has-items:hover {
+  background: var(--accent-tint);
+  border-color: rgba(217, 78, 40, 0.25);
+}
+
+.metric-review.has-items svg {
+  opacity: 1;
+}
+
+/* Output block flagged by the review stepper */
+.flow-block.is-flagged {
+  background-color: var(--accent-tint);
+  border-left-color: var(--accent);
+}

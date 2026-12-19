@@ -121,7 +121,7 @@
       </div>
 
       <!-- Tactile Empty State Dropzone -->
-      <div class="empty-dropzone" id="empty-dropzone" role="button" tabindex="0" aria-label="Drop scan or click to browse">
+      <div class="empty-dropzone" id="empty-dropzone" role="button" tabindex="0" aria-label="Drop scan or click to browse" style="display: none;">
         <div class="dropzone-box">
           <div class="dropzone-crest">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -164,8 +164,10 @@
         <div class="coordinate-readout" id="coord-ticker">
           Hover bounding box or text block to inspect geometry
         </div>
-        <div class="page-count-readout" id="page-ticker">
-          Page 1 of 1
+        <div class="page-nav" id="page-nav">
+          <button type="button" class="page-nav-btn" id="btn-page-prev" aria-label="Previous page" title="Previous page (PageUp)" disabled>&lsaquo;</button>
+          <span class="page-count-readout" id="page-ticker" aria-live="polite">Page 1 of 1</span>
+          <button type="button" class="page-nav-btn" id="btn-page-next" aria-label="Next page" title="Next page (PageDown)" disabled>&rsaquo;</button>
         </div>
       </div>
     </section>
@@ -249,19 +251,33 @@
           <span class="metric-data" id="metric-tables">0</span>
         </div>
         <div class="metric-cell">
-          <span class="metric-name">Inference Architecture:</span>
-          <span class="metric-data">ONNX / CPU</span>
+          <span class="metric-name">Pages:</span>
+          <span class="metric-data" id="metric-pages">—</span>
         </div>
+        <button type="button" class="metric-cell metric-review" id="btn-review" disabled>
+          <span class="metric-name">Needs review:</span>
+          <span class="metric-data" id="metric-review">—</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
       </footer>
     </section>
 
   </main>
+
+  <!-- Window-wide drop target shown while dragging a file -->
+  <div class="drop-overlay" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <span class="drop-overlay-title">Drop to extract</span>
+      <span class="drop-overlay-meta">PDF · PNG · JPG · WebP · TIFF</span>
+    </div>
+  </div>
 
   <!-- Studio Floating Notification Pill -->
   <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
 
   <!-- PDF.js for in-browser client PDF rendering -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="config.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@
   --footer-h: 36px;
   --ease-tactile: cubic-bezier(0.2, 0, 0, 1);
   --radius: 3px;
+  --stage-gap: 6px; /* side padding inside the stage, added to the scrollbar gutter */
 }
 
 /* ── Reset & Global Typography ───────────────────────────────────────────────── */

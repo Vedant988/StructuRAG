@@ -5,9 +5,46 @@
 
 import { el } from './dom.js';
 import { state } from './state.js';
-import { setZoom, zoomToFit, toggleZoom100OrFit } from './stage.js';
+import { setZoom, zoomToFit, toggleZoom100OrFit, refit } from './stage.js';
 import { copyActiveContent, downloadActiveContent } from './output.js';
 import { loadPreset, handleIncomingFile } from './file-loader.js';
+import { nextPage, prevPage, resetPages } from './pages.js';
+import { cancelPendingExtraction } from './api.js';
+import { showEmptyState } from './ui-states.js';
+import { reviewNext } from './metrics.js';
+
+/** Accept a dropped file anywhere in the window, with a full-screen drop hint. */
+function bindWindowDrop() {
+  let dragDepth = 0;
+  const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+  const setDragging = (on) => document.body.classList.toggle('is-dragging-file', on);
+
+  window.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth += 1;
+    setDragging(true);
+  });
+  window.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) setDragging(false);
+  });
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    setDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleIncomingFile(e.dataTransfer.files[0]);
+    }
+  });
+}
 
 function bindEvents() {
   // Sample Presets
@@ -18,29 +55,20 @@ function bindEvents() {
   // File Upload Handlers
   el.btnUploadScan.addEventListener('click', () => el.fileInput.click());
   el.emptyDropzone.addEventListener('click', () => el.fileInput.click());
+  el.emptyDropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      el.fileInput.click();
+    }
+  });
   el.fileInput.addEventListener('change', (e) => {
     if (e.target.files && e.target.files[0]) {
       handleIncomingFile(e.target.files[0]);
     }
+    e.target.value = ''; // allow re-selecting the same file
   });
 
-  // Drag and Drop
-  el.emptyDropzone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    el.emptyDropzone.classList.add('drag-active');
-  });
-
-  el.emptyDropzone.addEventListener('dragleave', () => {
-    el.emptyDropzone.classList.remove('drag-active');
-  });
-
-  el.emptyDropzone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    el.emptyDropzone.classList.remove('drag-active');
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleIncomingFile(e.dataTransfer.files[0]);
-    }
-  });
+  bindWindowDrop();
 
   // Zoom Controls
   el.btnZoomIn.addEventListener('click', () => setZoom(state.zoom + 0.15));
@@ -50,6 +78,10 @@ function bindEvents() {
   }
   el.btnZoomFit.addEventListener('click', () => zoomToFit(false));
   el.zoomValue.addEventListener('click', () => toggleZoom100OrFit());
+
+  // Page Navigation (multi-page PDFs)
+  el.btnPagePrev.addEventListener('click', () => prevPage());
+  el.btnPageNext.addEventListener('click', () => nextPage());
 
   // Click & Double-click on Document Stage to inspect dense text / Devanagari script
   el.stageFrame.addEventListener('dblclick', (e) => {
@@ -64,19 +96,13 @@ function bindEvents() {
 
   // Clear Canvas
   el.btnClearCanvas.addEventListener('click', () => {
-    el.stageScroller.style.display = 'none';
-    el.emptyDropzone.style.display = 'flex';
-    el.stageSvg.innerHTML = '';
-    el.renderedFlow.innerHTML = '';
-    el.codeMarkdown.textContent = '# Awaiting document extraction...';
-    el.codeText.textContent = 'Awaiting document extraction...';
-    el.codeJson.textContent = '{\n  "status": "awaiting_document"\n}';
-    el.metricBlocks.textContent = '0';
-    el.metricTables.textContent = '0';
-    el.metricConfidence.textContent = '—';
-    el.telemetryReadout.textContent = 'Ready · CPU ONNX';
-    el.presetBtns.forEach((b) => b.classList.remove('active'));
+    cancelPendingExtraction();
+    resetPages();
+    showEmptyState();
   });
+
+  // Low-confidence review stepper
+  el.btnReview.addEventListener('click', () => reviewNext());
 
   // Layout Boxes Toggle
   el.toggleBoxes.addEventListener('change', (e) => {
@@ -105,6 +131,17 @@ function bindEvents() {
 
   // Keyboard Shortcuts
   window.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]')) return;
+    if (e.key === 'PageDown' || e.key === ']') {
+      e.preventDefault();
+      nextPage();
+      return;
+    }
+    if (e.key === 'PageUp' || e.key === '[') {
+      e.preventDefault();
+      prevPage();
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key === 'c' && !window.getSelection().toString()) {
       copyActiveContent();
     }
@@ -124,8 +161,8 @@ function bindEvents() {
 
   // Window Resize Recalculation
   window.addEventListener('resize', () => {
-    if (el.stageScroller.style.display !== 'none' && state.zoom < 0.95) {
-      zoomToFit();
+    if (el.stageScroller.style.display !== 'none' && state.fitMode) {
+      refit();
     }
   });
 }

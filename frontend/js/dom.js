@@ -3,6 +3,9 @@
  */
 
 export const el = {
+  // Panes
+  canvasPane: document.querySelector('.canvas-pane'),
+
   // Header & Telemetry
   telemetryPill: document.getElementById('telemetry-pill'),
   telemetryReadout: document.getElementById('telemetry-readout'),
@@ -28,6 +31,9 @@ export const el = {
   toggleBoxes: document.getElementById('toggle-boxes'),
   coordTicker: document.getElementById('coord-ticker'),
   pageTicker: document.getElementById('page-ticker'),
+  pageNav: document.getElementById('page-nav'),
+  btnPagePrev: document.getElementById('btn-page-prev'),
+  btnPageNext: document.getElementById('btn-page-next'),
 
   // Output Sheet
   navTabs: document.querySelectorAll('.nav-tab'),
@@ -46,6 +52,9 @@ export const el = {
   metricBlocks: document.getElementById('metric-blocks'),
   metricConfidence: document.getElementById('metric-confidence'),
   metricTables: document.getElementById('metric-tables'),
+  metricPages: document.getElementById('metric-pages'),
+  metricReview: document.getElementById('metric-review'),
+  btnReview: document.getElementById('btn-review'),
 
   // Toast
   toast: document.getElementById('studio-toast'),

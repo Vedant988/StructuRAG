@@ -5,6 +5,8 @@
  * - components.css : Presets, telemetry pill, action buttons, toggles, toast
  * - stage.css      : 1:1 stage geometry, SVG bounding box overlay, laser scanner
  * - output.css     : Editorial text flow, reading rhythm, tables, code slate
+ * - syntax.css     : Markdown / JSON token colours for the code slates
+ * - feedback.css   : Processing, error & empty states, drop overlay, toast tones
  * ───────────────────────────────────────────────────────────────────────────── */
 
 @import "./tokens.css";
@@ -12,3 +14,5 @@
 @import "./components.css";
 @import "./stage.css";
 @import "./output.css";
+@import "./syntax.css";
+@import "./feedback.css";
